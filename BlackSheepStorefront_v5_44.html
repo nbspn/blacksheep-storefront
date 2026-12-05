@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N.E.W. Black Sheep Merchandise Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header { position: relative; } /* v5.43 - for the header cart button */
+        .header-cart { position: absolute; right: 16px; top: 16px; background: #FF6600; color: #ffffff; border: none; border-radius: 20px; padding: 8px 14px; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .header-cart:hover { background: #e55a00; }
+
+        header {
+            background: linear-gradient(135deg, #1F4E78 0%, #00205B 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 5px solid #FF6600;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 5px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin: 10px 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #FF6600;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .status-message {
+            background: #fff3cd;
+            border: 2px solid #FF6600;
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .sport-section {
+            margin-bottom: 50px;
+        }
+
+        .sport-title {
+            font-size: 1.8em;
+            color: #1F4E78;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #FF6600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-card:hover {
+            border-color: #FF6600;
+            box-shadow: 0 8px 16px rgba(255, 102, 0, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            color: #999;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #1F4E78;
+            margin-bottom: 8px;
+        }
+
+        .product-description {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 10px;
+            min-height: 40px;
+        }
+
+        .product-price {
+            font-size: 1.4em;
+            color: #FF6600;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .product-controls {
+            display: flex;
+            flex-wrap: wrap; /* v5.41 - size on its own row; quantity and Add share the next row so Add is never cut off */
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .product-controls select { flex: 1 1 100%; min-width: 0; }
+        .product-controls .qty-input { flex: 0 0 70px; width: 70px; }
+        .product-controls .btn-add { flex: 1 1 auto; }
+
+        select, input[type="number"], input[type="email"], input[type="text"], input[type="tel"] {
+            padding: 8px 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #FF6600;
+        }
+
+        .qty-input {
+            width: 60px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .btn-add {
+            background: #1F4E78;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-add:hover:not(:disabled) {
+            background: #00205B;
+            transform: scale(1.05);
+        }
+
+        .btn-primary {
+            background: #FF6600;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #cc5500;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .cart-section {
+            background: #f9f9f9;
+            border: 2px solid #1F4E78;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .cart-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #1F4E78;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-items {
+            list-style: none;
+            margin-bottom: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            border-left: 4px solid #FF6600;
+            font-size: 0.9em;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: #1F4E78;
+        }
+
+        .cart-item-details {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .cart-item-price {
+            font-weight: bold;
+            color: #FF6600;
+            min-width: 60px;
+            text-align: right;
+            margin-right: 10px;
+        }
+
+        .cart-empty {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 0.95em;
+        }
+
+        .cart-total {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #1F4E78;
+            text-align: right;
+            padding-top: 15px;
+            border-top: 2px solid #ddd;
+        }
+
+        .cart-total span {
+            color: #FF6600;
+        }
+
+        .checkout-form {
+            background: #f9f9f9;
+            border: 2px solid #1F4E78;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #1F4E78;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 15px;
+            background: #FF6600;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .lookup-section {
+            background: #f9f9f9;
+            border: 2px solid #1F4E78;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .lookup-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #1F4E78;
+            margin-bottom: 20px;
+        }
+
+        .lookup-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .lookup-form input {
+            flex: 1;
+        }
+
+        .lookup-form button {
+            min-width: 120px;
+        }
+
+        .order-result {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .order-id {
+            font-weight: bold;
+            color: #1F4E78;
+            font-size: 1.1em;
+        }
+
+        .order-date {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .order-items {
+            list-style: none;
+            margin-bottom: 15px;
+        }
+
+        .order-item {
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            border-left: 4px solid #FF6600;
+            font-size: 0.9em;
+        }
+
+        .btn-modify {
+            background: #FF6600;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ccc;
+            color: #333;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            font-size: 1.3em;
+        }
+
+        .modal-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #1F4E78;
+            margin-bottom: 20px;
+        }
+
+        .confirmation-page {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .confirmation-page.active {
+            display: block;
+        }
+
+        .confirmation-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .confirmation-message {
+            font-size: 1.5em;
+            color: #1F4E78;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .confirmation-details {
+            background: #f9f9f9;
+            border: 2px solid #1F4E78;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .confirmation-details h3 {
+            color: #1F4E78;
+            margin: 15px 0 10px 0;
+            font-size: 1.1em;
+        }
+
+        .confirmation-details p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .layout-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .layout-main {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 1024px) {
+            .layout-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-section {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .logo {
+                width: 60px;
+                height: 60px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .lookup-form {
+                flex-direction: column;
+            }
+
+            .lookup-form button {
+                width: 100%;
+            }
+        }
+            /* v5.4 - spinning cursor while the order is being saved */
+        body.busy, body.busy * { cursor: wait !important; }
+            /* v5.5 - closed-cycle message and bouncing cat */
+        .closed-box { max-width: 100%; box-sizing: border-box; margin: 0 0 25px 0; padding: 20px; text-align: center; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-family: 'Segoe UI', Arial, sans-serif; }
+        .closed-box h2 { color: #1F4E78; margin: 0 0 10px 0; }
+        .cat-stage { position: relative; height: 200px; overflow: hidden; background: #f5f5f5; border-radius: 8px; }
+        .cat-stage img { position: absolute; width: 120px; left: 20px; top: 20px; border-radius: 8px; }
+        .cat-mover { position: absolute; left: 20px; top: 20px; width: 120px; }
+        .cat-mover img { position: static !important; width: 120px; left: auto !important; top: auto !important; display: block; }
+        .cat-meow { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: bold; color: #FF6600; font-size: 18px; transition: opacity 0.2s; }
+        .closed-next { color: #1F4E78; margin: 10px 0 0 0; }
+        body.orders-closed #orderDetails button { display: none !important; }
+        body.orders-closed select { pointer-events: none; opacity: 0.85; }
+
+        .color-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .color-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 2px solid #ddd; border-radius: 14px; background: #fff; font-size: 12px; cursor: pointer; }
+        .color-chip.selected { border-color: #FF6600; box-shadow: 0 0 0 2px rgba(255,102,0,0.25); }
+        .color-chip .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #999; display: inline-block; }
+        /* v5.11 - phone layout: tighter padding and stacked cards so the page fits a phone without cut-off */
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .container { border-radius: 8px; }
+            .lookup-section { padding: 14px; margin-bottom: 18px; }
+            .lookup-title { font-size: 1.1em; margin-bottom: 12px; }
+            .order-result { padding: 12px; margin-bottom: 12px; }
+            .order-header { flex-direction: column; align-items: flex-start; gap: 4px; }
+            .order-item { font-size: 0.95em; word-break: break-word; }
+            .product-controls { flex-wrap: wrap; }
+            .product-controls > * { flex: 1 1 100%; }
+            .btn-add { width: 100%; }
+        }
+        /* v5.11 - phone: no iPhone zoom on form fields */
+        @media (max-width: 600px) { input, select, textarea { font-size: 16px; } }
+        /* v5.12 - hide the shop until the order status is known, with a short loading message */
+        body.status-pending .main-content > *:not(#statusLoading) { display: none !important; }
+        #statusLoading { display: none; text-align: center; padding: 60px 16px; color: #1F4E78; font-weight: bold; font-size: 1.2em; }
+        body.status-pending #statusLoading { display: block; }
+    </style>
+    <meta name="description" content="Order N.E.W. Black Sheep volleyball and baseball merchandise: shirts, hats and jerseys. Orders open by cycle, and you can look up or change your order online.">
+    <meta property="og:title" content="N.E.W. Black Sheep Merchandise Store">
+    <meta property="og:description" content="Volleyball and baseball shirts, hats and jerseys from N.E.W. Black Sheep. Order by the cycle deadline.">
+    <meta property="og:type" content="website">
+    <meta name="robots" content="index, follow">
+</head>
+<body class="status-pending">
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <div class="logo">
+                    <img id="logoImg" src="https://i.imgur.com/Doxdc9J.jpeg" alt="Black Sheep Logo" />
+                </div>
+                <div>
+                    <h1>N.E.W. Black Sheep</h1>
+                    <p>Merchandise Store</p>
+                </div>
+            </div>
+            <div class="status-badge" id="statusBadge">ORDERS OPEN</div>
+            <button type="button" class="header-cart" id="headerCart" aria-label="View cart">🛒 <span id="headerCartCount">0</span></button><!-- v5.43 -->
+        </header>
+
+        <div class="main-content">
+            <div id="statusLoading">Checking order status&hellip;</div>
+            <div class="status-message" id="statusMessage">
+                Currently Accepting Orders
+            </div>
+
+            <!-- Cart Summary Line -->
+            <div id="cartSummaryLine" style="text-align: center; margin-bottom: 25px; font-size: 1.1em; color: #1F4E78; font-weight: bold;">
+                🛒 Your Cart: <span id="cartCountDisplay">0 items</span> | Total: <span id="cartTotalDisplay">$0.00</span>
+            </div>
+
+            <!-- v5.33 - order lookup only: customers can see their orders; changes go through the merch admin -->
+            <div id="modifyCallout" style="background: linear-gradient(135deg, #FFE8D6 0%, #FFF0E6 100%); border: 2px solid #FF6600; border-radius: 8px; padding: 20px; margin-bottom: 25px; text-align: center;">
+                <p style="font-size: 1.1em; margin-bottom: 10px; color: #333;">
+                    <strong>Already ordered? Look up your order</strong>
+                </p>
+                <p style="color: #666; margin-bottom: 15px;">
+                    To change or cancel an order, please contact the merch admin.
+                </p>
+                <a href="https://sites.google.com/view/newblacksheepmerch/home/modify?authuser=0" style="display: inline-block; background: #FF6600; color: white; padding: 12px 30px; border-radius: 4px; text-decoration: none; font-weight: bold;">
+                    View My Orders
+                </a>
+            </div>
+
+            <div class="closed-box" id="closedPanel" style="display: none;">
+                <h2>We're not taking orders right now</h2>
+                <div class="cat-stage" id="catBox"><div id="catPic" class="cat-mover"><img src="https://drive.google.com/thumbnail?id=1A766mWboA2EbL0HX-dsVf736Q4o5paQR&sz=w400" alt=""></div>
+                <span id="catMeow" class="cat-meow">Meow!</span></div>
+                <p style="color: #333; font-size: 16px; margin: 12px 0 0 0;">Check back again real soon!</p>
+                <div id="closedNext"></div>
+            </div>
+            <div class="layout-wrapper" id="mainLayout">
+                <div class="layout-main">
+                    <div id="sportSectionsContainer"></div>
+                </div>
+
+                <div>
+                    <div class="cart-section">
+                        <div class="cart-title">
+                            <span>🛒 Shopping Cart</span>
+                            <button class="btn-secondary" id="clearCartBtn" style="margin: 0; padding: 5px 10px; font-size: 0.8em;">Clear</button>
+                        </div>
+                        <ul class="cart-items" id="cartItems"></ul>
+                        <div class="cart-total" style="display: none;" id="cartTotalDiv">
+                            Total: <span id="cartTotal">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="checkout-form" id="checkoutContainer" style="display: none;">
+                        <h3 style="color: #1F4E78; margin-bottom: 20px;">✓ Checkout</h3>
+                        <form id="checkoutForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>First Name *</label>
+                                    <input type="text" id="firstName" required />
+                                </div>
+                                <div class="form-group">
+                                    <label>Last Name *</label>
+                                    <input type="text" id="lastName" required />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address *</label>
+                                <input type="email" id="checkoutEmail" required />
+                            </div>
+                            <!-- v5.36 - phone is entered before the code -->
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="phone" />
+                            </div>
+                            <!-- v5.26 - two-step check: a code is emailed to the address entered above -->
+                            <div class="form-group" id="checkoutCodeBox">
+                                <p style="margin: 0 0 8px 0; font-size: 14px;">To protect your identity, we email a six-digit code to this address as a two-step check before your order is placed. Never share the code.</p>
+                                <button type="button" id="sendCheckoutCodeBtn" onclick="sendCheckoutCode()" style="background: #1F4E78; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer;">Email me a code</button>
+                                <div id="checkoutCodeEntry" style="display: none; margin-top: 8px;">
+                                    <input type="text" id="checkoutCode" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+                                    <button type="button" onclick="checkCheckoutCode()" style="background: #FF6600; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer;">Confirm code</button>
+                                </div>
+                                <p id="checkoutCodeStatus" style="margin: 6px 0 0 0; font-size: 14px;"></p>
+                            </div>
+                            <p style="font-weight: bold; color: #B00020; margin: 12px 0 8px 0;">All sales are final.</p><!-- v5.32 -->
+                            <button type="button" class="btn-checkout" id="submitBtn">Place Order</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="confirmation-page" id="confirmationPage">
+                <div class="confirmation-icon">✓</div>
+                <div class="confirmation-message">Order Confirmed!</div>
+                <div class="confirmation-details">
+                    <p>Thank you for your order! A confirmation email has been sent to:</p>
+                    <p style="font-weight: bold; color: #FF6600;" id="confirmEmail"></p>
+                    <h3>Order Summary</h3>
+                    <div id="confirmDetails"></div>
+                    <h3>Next Steps</h3>
+                    <p>Our merchandise team will review your order. You'll receive a payment link via email after the order period closes.</p>
+                    <p style="margin-top: 15px; font-weight: bold; color: #B00020;">All sales are final.</p><!-- v5.32 -->
+                    <p style="margin-top: 15px;"><a href="https://sites.google.com/view/newblacksheepmerch/home/modify?authuser=0" style="color: #1F4E78; font-weight: bold;">Look up your order</a> · To change or cancel an order, please contact the merch admin.</p><!-- v5.35 -->
+                </div>
+                <button class="btn-primary" id="startNewOrderBtn">Place Another Order</button>
+            </div>
+
+            <div class="confirmation-page" id="modificationConfirmationPage">
+                <div class="confirmation-icon">✓</div>
+                <div class="confirmation-message">Order Updated!</div>
+                <div class="confirmation-details">
+                    <p>Your order has been successfully modified.</p>
+                    <p style="font-weight: bold; color: #FF6600;" id="modConfirmOrderId"></p>
+                    <h3>Updated Order Details</h3>
+                    <div id="modConfirmDetails"></div>
+                    <p style="margin-top: 15px; font-size: 0.9em;">An updated confirmation email has been sent. Thank you!</p>
+                </div>
+                <button class="btn-primary" id="returnToOrdersBtn">Back to Orders</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modifyModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalCloseBtn">×</button>
+            <div class="modal-title">Modify Order</div>
+            <div id="modifyForm"></div>
+        </div>
+    </div>
+
+    <script>
+        const SHEET_ID = '1JsAGfGnpQC4gc7uF7-SQ2--vLUwYxsDylhmLF7DWa9g';
+        const DEPLOY_URL = 'https://script.google.com/macros/s/AKfycbz8Rp8SkF4LG-JBIQBFU0JHh-Z6GmfbaQtmBMEV6dNtEXtTvviaVGy_eaQyNUYoQvhk/exec'; // v5.0: matches Config row 25
+
+        let products = [];
+        let cart = [];
+        let orderCycleOpen = true;
+        let currentModifyingOrder = null;
+
+        // v5.8 - bounces the cat picture; "Meow!" moves opposite to it and blinks on and off at random.
+        // Pauses while the mouse is over the box.
+        function startBounce(box, pic, meow) {
+            let x = 20, y = 20, dx = 1.2, dy = 0.9, hover = false;
+            box.addEventListener('mouseenter', () => { hover = true; });
+            box.addEventListener('mouseleave', () => { hover = false; });
+            function step() {
+                if (!hover) {
+                    const maxX = Math.max(0, box.clientWidth - pic.offsetWidth);
+                    const maxY = Math.max(0, box.clientHeight - pic.offsetHeight);
+                    x += dx; y += dy;
+                    if (x <= 0 || x >= maxX) dx = -dx;
+                    if (y <= 0 || y >= maxY) dy = -dy;
+                    x = Math.max(0, Math.min(x, maxX));
+                    y = Math.max(0, Math.min(y, maxY));
+                    pic.style.left = x + 'px';
+                    pic.style.top = y + 'px';
+                    if (meow && maxX > 0 && maxY > 0) {
+                        const fx = x / maxX, fy = y / maxY;
+                        meow.style.left = ((1 - fx) * Math.max(0, box.clientWidth - meow.offsetWidth)) + 'px';
+                        meow.style.top = ((1 - fy) * Math.max(0, box.clientHeight - meow.offsetHeight)) + 'px';
+                    }
+                }
+                requestAnimationFrame(step);
+            }
+            if (meow) {
+                const blink = () => {
+                    meow.style.opacity = meow.style.opacity === '0' ? '1' : '0';
+                    setTimeout(blink, 300 + Math.random() * 1700);
+                };
+                setTimeout(blink, 500);
+            }
+            requestAnimationFrame(step);
+        }
+
+        // v5.5 - asks the script whether orders are open. onClosed(nextLine) if closed; onOpen() if open or if the check fails
+        function showClosedMessageIfNeeded(onClosed, onOpen) {
+            fetch(DEPLOY_URL + '?action=orderStatus')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success || data.open !== false) { onOpen(); return; }
+                    const next = data.nextCycleStart
+                        ? `<p class="closed-next">Next order period: <strong>${data.nextCycleName ? data.nextCycleName + ' - ' : ''}${data.nextCycleStart}</strong></p>`
+                        : '';
+                    onClosed(next);
+                })
+                .catch(() => onOpen());
+        }
+
+        // v5.12 - the shop stays hidden behind "Checking order status" until the server answers.
+        // If the server does not answer within 10 seconds, the shop is shown anyway.
+        function revealShop() {
+            document.body.classList.remove('status-pending');
+        }
+
+        // v5.5 - closed: hide the shop and show the closed message with the bouncing cat
+        function checkOrdersOpen() {
+            const timer = setTimeout(revealShop, 10000);
+            showClosedMessageIfNeeded(next => {
+                clearTimeout(timer);
+                document.getElementById('mainLayout').style.display = 'none';
+                ['statusMessage', 'cartSummaryLine', 'modifyCallout'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+                const badge = document.getElementById('statusBadge');
+                if (badge) badge.textContent = 'ORDERS CLOSED';
+                document.getElementById('closedPanel').style.display = 'block';
+                document.getElementById('closedNext').innerHTML = next;
+                revealShop();
+                startBounce(document.getElementById('catBox'), document.getElementById('catPic'), document.getElementById('catMeow'));
+            }, () => {
+                clearTimeout(timer);
+                revealShop();
+            });
+        }
+        document.addEventListener('DOMContentLoaded', checkOrdersOpen);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLogo();
+            loadProducts();
+            updateUI();
+            attachEventListeners();
+            resendPendingOrder(); // v5.23
+        });
+
+        function attachEventListeners() {
+            // Clear cart
+            const clearBtn = document.getElementById('clearCartBtn');
+            if (clearBtn) clearBtn.addEventListener('click', clearCart);
+
+            // Submit order
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) submitBtn.addEventListener('click', submitOrder);
+
+            // Place another order
+            const startBtn = document.getElementById('startNewOrderBtn');
+            if (startBtn) startBtn.addEventListener('click', startNewOrder);
+
+            // Back to orders
+            const backBtn = document.getElementById('returnToOrdersBtn');
+            if (backBtn) backBtn.addEventListener('click', returnToOrders);
+
+            // Modal close
+            const closeBtn = document.getElementById('modalCloseBtn');
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+            // Add to cart (event delegation for dynamic buttons)
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn-add') && e.target.dataset.productId) {
+                    addToCart(Number(e.target.dataset.productId)); // v5.0: dataset values are strings; product.id is a number
+                }
+            });
+            // v5.41 - when a size is picked, the quantity is limited to what the size's stock message allows
+            document.addEventListener('change', function(e) {
+                if (e.target.classList.contains('size-select')) {
+                    const pid = Number(e.target.dataset.product);
+                    const product = products.find(p => p.id === pid);
+                    const qtyEl = document.querySelector(`.qty-input[data-product="${pid}"]`);
+                    if (!product || !qtyEl) return;
+                    const cap = maxQtyForSize(product, e.target.value);
+                    qtyEl.max = cap;
+                    if ((parseInt(qtyEl.value, 10) || 0) > cap) qtyEl.value = cap;
+                }
+            });
+
+            // Remove from cart (event delegation for dynamic buttons)
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('remove-item') && e.target.dataset.itemId) {
+                    removeFromCart(Number(e.target.dataset.itemId)); // v5.0: cart item ids are numbers
+                }
+            });
+        }
+
+        function loadLogo() {
+            fetch(DEPLOY_URL + '?action=logo')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.logo) {
+                        const logoImg = document.getElementById('logoImg');
+                        logoImg.src = data.logo;
+                        logoImg.onerror = function() {
+                            // Fallback if logo URL fails
+                            this.src = 'https://i.imgur.com/Doxdc9J.jpeg';
+                        };
+                    } else {
+                        // Fallback if no data
+                        document.getElementById('logoImg').src = 'https://i.imgur.com/Doxdc9J.jpeg';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading logo:', error);
+                    // Ultimate fallback
+                    document.getElementById('logoImg').src = 'https://i.imgur.com/Doxdc9J.jpeg';
+                });
+        }
+
+        function loadProducts() {
+            fetch(DEPLOY_URL + '?action=products')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.products) {
+                        products = data.products;
+                        renderProducts();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching products:', error);
+                    document.getElementById('sportSectionsContainer').innerHTML = '<p style="color: red;">Error loading products.</p>';
+                });
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('sportSectionsContainer');
+            container.innerHTML = '';
+
+            // Group products by sport
+            const sportMap = {};
+            products.forEach(product => {
+                if (!sportMap[product.sport]) {
+                    sportMap[product.sport] = [];
+                }
+                sportMap[product.sport].push(product);
+            });
+
+            // Sport emoji mapping
+            const sportEmojis = {
+                'Volleyball': '🏐',
+                'Baseball': '⚾',
+                'Club': '🎽',
+                'Softball': '🥎',
+                'Soccer': '⚽',
+                'Basketball': '🏀',
+                'Football': '🏈'
+            };
+
+            // Render each sport section only if it has products
+            Object.keys(sportMap).sort().forEach(sport => {
+                const emoji = sportEmojis[sport] || '📦';
+                
+                const section = document.createElement('div');
+                section.className = 'sport-section';
+                section.innerHTML = `
+                    <div class="sport-title">
+                        <span>${emoji}</span>
+                        <span>${escapeHtml(sport)} Merchandise</span>
+                    </div>
+                    <div class="grid" id="grid-${sport}"></div>
+                `;
+                container.appendChild(section);
+
+                // Add product cards to this sport's grid
+                const grid = section.querySelector(`#grid-${sport}`);
+                sportMap[sport].forEach(product => {
+                    const card = createProductCard(product);
+                    grid.appendChild(card);
+                });
+            });
+        }
+
+        function createProductCard(product) {
+            const allSizes = ['XS', 'Small', 'Medium', 'Large', 'XL', '2XL', '3XL', '4XL']; // v5.30 - 4XL added for vendors that offer it
+            // v5.30 - "Leftover Only" products show only the sizes the server lists (sizes with stock left). Other products show every size.
+            const sizes = product.leftoverOnly ? allSizes.filter(s => (product.sizes || []).includes(s)) : allSizes;
+            // v5.31 - the server says when the whole product is sold out; leftover products with nothing left are sold out too
+            const soldOut = product.soldOut === true || (product.leftoverOnly && sizes.length === 0);
+            
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            const colorRow = (product.colors && product.colors.length)
+                ? `<div class="color-row" style="margin: 8px 0 4px 0;"><div style="font-size: 12px; color: #1F4E78; font-weight: bold; margin-bottom: 4px;">Color</div><div class="color-chips">${product.colors.map(c => `<button type="button" class="color-chip" data-product="${product.id}" data-color="${escapeHtml(c.name)}"><span class="swatch" style="background:${escapeHtml(c.hex)}"></span>${escapeHtml(c.name)}</button>`).join('')}</div></div>`
+                : '';
+            card.innerHTML = `
+                <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" class="product-image" style="width: 100%; height: 200px; object-fit: cover; background: #f0f0f0;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22250%22 height=%22200%22%3E%3Crect fill=%22%23ddd%22 width=%22250%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2214%22 fill=%22%23999%22 text-anchor=%22middle%22 dy=%22.3em%22%3EImage not available%3C/text%3E%3C/svg%3E'" />
+                <div class="product-info">
+                    <div class="product-name">${escapeHtml(product.name)}</div>
+                    <div class="product-id" style="font-size: 12px; color: #666;">Product ID ${escapeHtml(product.id)}</div>
+                    <div class="product-description">${escapeHtml(product.description)}</div>
+                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    ${colorRow}
+                    ${!soldOut && Object.values(product.stock || {}).some(m => m !== 'Sold out')
+                        ? '<div class="product-limited" style="font-weight: bold; color: #1F4E78; margin-top: 10px;">Limited sizes available</div>' // v5.39
+                        : ''}
+                    ${soldOut
+                        ? '<div class="product-soldout" style="font-weight: bold; color: #B00020; margin-top: 10px;">Sold out</div>'
+                        : `<div class="product-controls">
+                        <select class="size-select" data-product="${product.id}">
+                            <option value="">Size</option>
+                            ${sizes.map(size => {
+                                // v5.31 - public message per size (A few left, Hurry, almost gone, Sold out); Sold out sizes cannot be picked
+                                const msg = (product.stock || {})[size] || '';
+                                const gone = msg === 'Sold out';
+                                return `<option value="${size}"${gone ? ' disabled' : ''}>${size}${msg ? ' - ' + msg : ''}</option>`;
+                            }).join('')}
+                        </select>
+                        <input type="number" class="qty-input" data-product="${product.id}" placeholder="Qty" min="1" max="10" value="1" />
+                        <button class="btn-add" data-product-id="${product.id}" ${!orderCycleOpen ? 'disabled' : ''}>
+                            ${orderCycleOpen ? 'Add' : 'Closed'}
+                        </button>
+                    </div>`}
+                </div>
+            `;
+            return card;
+        }
+
+        // Color chips: one selected chip per product
+        document.addEventListener('click', function(e) {
+            const chip = e.target.closest('.color-chip');
+            if (!chip) return;
+            document.querySelectorAll(`.color-chip[data-product="${chip.dataset.product}"]`).forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+        });
+
+        // v5.41 - the most a customer can add in one line for a size. Customers see messages, not numbers, so the cap follows the message:
+        // "Hurry, almost gone" (2 or fewer) allows 2; "A few left" (5 or fewer) allows 5; otherwise 10. The server still checks the real count.
+        function maxQtyForSize(product, size) {
+            const msg = (product.stock || {})[size] || '';
+            if (msg === 'Hurry, almost gone') return 2;
+            if (msg === 'A few left') return 5;
+            return 10;
+        }
+
+        // v5.42 - asks the server whether the quantity (plus what is already in the cart for this size) is still available before adding
+        async function addToCart(productId) {
+            if (!orderCycleOpen) {
+                alert('Orders are currently closed.');
+                return;
+            }
+
+            const product = products.find(p => p.id === productId);
+            const sizeSelect = document.querySelector(`.size-select[data-product="${productId}"]`);
+            const qtyInput = document.querySelector(`.qty-input[data-product="${productId}"]`);
+
+            const size = sizeSelect.value;
+            const qty = parseInt(qtyInput.value);
+
+            if (!size) {
+                alert('Please select a size');
+                return;
+            }
+
+            const cap = maxQtyForSize(product, size); // v5.41
+            if (!(qty >= 1) || qty > cap) {
+                alert('Please choose ' + cap + ' or fewer for size ' + size + '. Stock in this size is limited.');
+                return;
+            }
+
+            const hasColors = product.colors && product.colors.length > 0;
+            const colorChip = document.querySelector(`.color-chip.selected[data-product="${productId}"]`);
+            if (hasColors && !colorChip) {
+                alert('Please choose a color');
+                return;
+            }
+            const color = colorChip ? colorChip.dataset.color : '';
+
+            // v5.42 - the server checks the total for this size (cart + this line) against what is left; no counts are shown
+            const inCart = cart.filter(i => i.productId === product.id && i.size === size).reduce((sum, i) => sum + (parseInt(i.qty, 10) || 0), 0);
+            try {
+                const check = await fetch(DEPLOY_URL + '?action=checkStock&productId=' + encodeURIComponent(product.id) + '&size=' + encodeURIComponent(size) + '&qty=' + (inCart + qty))
+                    .then(r => r.json());
+                if (check.success && check.ok === false) {
+                    alert(check.message || 'Not enough left in this size. Please choose a smaller quantity.');
+                    return;
+                }
+            } catch (error) {
+                // If the check cannot be reached, the item is added; the order is still checked when it is placed
+            }
+
+            cart.push({
+                id: Date.now(),
+                productId: product.id,
+                name: product.name,
+                size: size,
+                color: color,
+                qty: qty,
+                price: product.price,
+                sport: product.sport
+            });
+
+            updateUI();
+            sizeSelect.value = '';
+            document.querySelectorAll(`.color-chip[data-product="${productId}"]`).forEach(c => c.classList.remove('selected'));
+            qtyInput.value = '1';
+            document.querySelector('.cart-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            updateUI();
+        }
+
+        function clearCart() {
+            if (confirm('Clear your entire cart?')) {
+                cart = [];
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            saveCart(); // v5.40 - the cart is kept in this browser, so it survives closing the page
+            updateCart();
+            updateCheckoutVisibility();
+        }
+
+        // v5.40 - the cart is saved in this browser while the customer shops, so closing the browser during checkout does not lose it
+        const CART_KEY = 'bsCart';
+        function saveCart() {
+            try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (error) { }
+        }
+        function loadCart() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+                if (Array.isArray(saved)) {
+                    cart = saved.filter(i => i && i.productId && i.size && (parseInt(i.qty, 10) || 0) > 0);
+                }
+            } catch (error) { cart = []; }
+        }
+        // v5.44 - tells the customer when this browser cannot keep the cart (for example, an embedded page with storage blocked)
+        function storageWorks() {
+            try { localStorage.setItem('bsTest', '1'); localStorage.removeItem('bsTest'); return true; } catch (error) { return false; }
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!storageWorks()) {
+                const note = document.createElement('div');
+                note.id = 'storageNote';
+                note.style.cssText = 'text-align:center;font-size:13px;color:#8a5a00;background:#fff4e0;padding:8px;margin:8px auto;max-width:700px;border-radius:6px;';
+                note.textContent = 'This page cannot keep your cart if you refresh or close it. Please finish your order in one visit.';
+                const sec = document.querySelector('.cart-section');
+                if (sec) sec.insertBefore(note, sec.firstChild);
+            }
+        });
+        loadCart(); // v5.43 - restored as soon as the script runs
+        document.addEventListener('DOMContentLoaded', () => { updateUI(); });
+
+        function updateCart() {
+            const cartItemsEl = document.getElementById('cartItems');
+            const cartTotalDiv = document.getElementById('cartTotalDiv');
+            const cartTotalEl = document.getElementById('cartTotal');
+            const cartCountDisplay = document.getElementById('cartCountDisplay');
+            const cartTotalDisplay = document.getElementById('cartTotalDisplay');
+
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = '<li class="cart-empty">No items in cart yet</li>';
+                cartTotalDiv.style.display = 'none';
+                cartCountDisplay.textContent = '0 items';
+                cartTotalDisplay.textContent = '$0.00';
+                setHeaderCartCount(0);
+                return;
+            }
+
+            let total = 0;
+            let itemCount = 0;
+            cartItemsEl.innerHTML = cart.map(item => {
+                const itemTotal = item.qty * item.price;
+                total += itemTotal;
+                itemCount += item.qty;
+                return `
+                    <li class="cart-item">
+                        <div>
+                            <div class="cart-item-name">${escapeHtml(item.name)}</div>
+                            <div class="cart-item-details">${item.productId ? 'Product ID ' + escapeHtml(item.productId) + ' | ' : ''}Size: ${escapeHtml(item.size)}${item.color ? ' | Color: ' + escapeHtml(item.color) : ''} | Qty: ${item.qty}</div>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <div class="cart-item-price">$${itemTotal.toFixed(2)}</div>
+                            <button class="btn-secondary remove-item" data-item-id="${item.id}" style="padding: 3px 8px; font-size: 0.75em; white-space: nowrap;">Remove</button>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+
+            cartTotalEl.textContent = '$' + total.toFixed(2);
+            cartTotalDiv.style.display = 'block';
+            cartCountDisplay.textContent = itemCount + (itemCount === 1 ? ' item' : ' items');
+            cartTotalDisplay.textContent = '$' + total.toFixed(2);
+            setHeaderCartCount(itemCount);
+        }
+
+        // v5.43 - the header cart button shows the total number of items; clicking it goes to the cart
+        function setHeaderCartCount(n) {
+            const el = document.getElementById('headerCartCount');
+            if (el) el.textContent = n;
+        }
+        document.getElementById('headerCart').addEventListener('click', () => {
+            const sec = document.querySelector('.cart-section');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        function updateCheckoutVisibility() {
+            const checkoutContainer = document.getElementById('checkoutContainer');
+            checkoutContainer.style.display = cart.length > 0 ? 'block' : 'none';
+        }
+
+        function submitOrder() {
+            if (cart.length === 0) {
+                alert('Your cart is empty');
+                return;
+            }
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('checkoutEmail').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+
+            if (!firstName || !lastName || !email) {
+                alert('Please fill in required fields');
+                return;
+            }
+
+            // v5.26 - the email must be confirmed with the emailed code before the order is placed
+            if (!checkoutToken || checkoutTokenEmail !== email.toLowerCase()) {
+                setCheckoutStatus('Please email yourself a code and enter it to confirm your email before placing the order.', true);
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+
+            // v5.3 - the order number is made here so it can be shown at once; the server uses it as the Order ID
+            const clientOrderId = 'ORD-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+
+            const orderData = {
+                action: 'submitOrder', // v5.2 - required by Apps Script doPost; without it orders were rejected
+                clientOrderId: clientOrderId, // v5.3
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                phone: phone,
+                items: cart,
+                total: cart.reduce((sum, item) => sum + (item.qty * item.price), 0),
+                timestamp: new Date().toISOString(),
+                verifyToken: checkoutToken // v5.26
+            };
+
+            // v5.23 - keep the order in this browser until the server confirms it
+            savePendingOrder(orderData);
+
+            // v5.4 - the spinner stays on until the order is found in the sheet (or about 15 seconds pass)
+            document.body.classList.add('busy');
+            fetch(DEPLOY_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.body.classList.remove('busy');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Place Order';
+                alert('Your order may not have been sent. Please try again or contact the merch admin.');
+            });
+
+            setTimeout(() => waitForSavedOrder(clientOrderId, email, 0, () => {
+                document.body.classList.remove('busy');
+                showConfirmation(firstName, email, cart, clientOrderId);
+                cart = [];
+                document.getElementById('checkoutForm').reset();
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Place Order';
+            }), 1500);
+        }
+
+        // v5.4 - checks the customer's orders until the new order number appears (max about 15 seconds)
+        // v5.23 - checkOrder reports "received" as soon as the order is queued; "refused" when the cycle has closed
+        function waitForSavedOrder(orderId, email, attempt, onDone) {
+            fetch(DEPLOY_URL + '?action=checkOrder&orderId=' + encodeURIComponent(orderId) + '&email=' + encodeURIComponent(email))
+                .then(response => response.json())
+                .then(data => {
+                    const status = data.success ? data.status : 'unknown';
+                    if (status === 'saved' || status === 'received') {
+                        clearPendingOrder();
+                        onDone();
+                    } else if (status === 'refused') {
+                        clearPendingOrder();
+                        failOrder(data.note || 'Orders are closed for this cycle.');
+                    } else if (attempt >= 10) {
+                        // Kept in this browser: it is sent again on the next visit to this page
+                        alert('Your order #' + orderId + ' is taking longer than usual. Please check your email. If no confirmation arrives, contact the merch admin with this number.');
+                        onDone();
+                    } else {
+                        setTimeout(() => waitForSavedOrder(orderId, email, attempt + 1, onDone), 1500);
+                    }
+                })
+                .catch(() => {
+                    if (attempt >= 10) onDone();
+                    else setTimeout(() => waitForSavedOrder(orderId, email, attempt + 1, onDone), 1500);
+                });
+        }
+
+        // v5.23 - the order is kept in this browser until the server confirms it, so an unconfirmed order can be sent again with the same number
+        const PENDING_ORDER_KEY = 'bsPendingOrder';
+        const PENDING_ORDER_MAX_AGE_MS = 60 * 60 * 1000;
+
+        function savePendingOrder(orderData) {
+            try {
+                localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(Object.assign({ savedAt: Date.now() }, orderData)));
+            } catch (error) {
+                // Private browsing or storage blocked: the order still goes to the server, it is just not kept here
+            }
+        }
+
+        function clearPendingOrder() {
+            try { localStorage.removeItem(PENDING_ORDER_KEY); } catch (error) { }
+        }
+
+        function readPendingOrder() {
+            try { return JSON.parse(localStorage.getItem(PENDING_ORDER_KEY) || 'null'); } catch (error) { return null; }
+        }
+
+        function failOrder(message) {
+            document.body.classList.remove('busy');
+            const btn = document.getElementById('submitBtn');
+            if (btn) { btn.disabled = false; btn.textContent = 'Place Order'; }
+            alert(message);
+        }
+
+        // On page load: an order saved in this browser but not confirmed is checked, then sent again with the same order number if needed
+        function resendPendingOrder() {
+            const pending = readPendingOrder();
+            if (!pending || !pending.clientOrderId || !pending.email) return;
+            if (!pending.savedAt || Date.now() - pending.savedAt > PENDING_ORDER_MAX_AGE_MS) { clearPendingOrder(); return; }
+            fetch(DEPLOY_URL + '?action=checkOrder&orderId=' + encodeURIComponent(pending.clientOrderId) + '&email=' + encodeURIComponent(pending.email))
+                .then(response => response.json())
+                .then(data => {
+                    const status = data.success ? data.status : 'unknown';
+                    if (status === 'saved' || status === 'received') { clearPendingOrder(); return; }
+                    if (status === 'refused') {
+                        clearPendingOrder();
+                        alert('An order from your last visit was not accepted: ' + (data.note || 'orders are closed for this cycle.'));
+                        return;
+                    }
+                    // Not found: send the same order again. The same order number is never saved twice.
+                    const resend = Object.assign({}, pending);
+                    delete resend.savedAt;
+                    fetch(DEPLOY_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resend) });
+                    alert('An order from your last visit was not confirmed, so we sent it again. Order #' + pending.clientOrderId + '. Check your email for the confirmation.');
+                    waitForSavedOrder(pending.clientOrderId, pending.email, 0, () => {});
+                })
+                .catch(() => { /* try again on the next visit */ });
+        }
+
+        // v5.26 - email code check before an order is placed
+        let checkoutToken = '';
+        let checkoutTokenEmail = '';
+
+        function setCheckoutStatus(message, isError) {
+            const el = document.getElementById('checkoutCodeStatus');
+            if (!el) return;
+            el.textContent = message;
+            el.style.color = isError ? '#b00020' : '#1b5e20';
+        }
+
+        function sendCheckoutCode() {
+            const email = document.getElementById('checkoutEmail').value.trim();
+            if (!email) { setCheckoutStatus('Enter your email address first.', true); return; }
+            fetch(DEPLOY_URL + '?action=requestCode&purpose=order&email=' + encodeURIComponent(email))
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success) { setCheckoutStatus(data.error || 'Could not send a code.', true); return; }
+                    document.getElementById('checkoutCodeEntry').style.display = 'block';
+                    setCheckoutStatus(data.message, false);
+                })
+                .catch(() => setCheckoutStatus('Could not send a code. Please try again.', true));
+        }
+
+        function checkCheckoutCode() {
+            const email = document.getElementById('checkoutEmail').value.trim();
+            const code = document.getElementById('checkoutCode').value.trim();
+            if (!email || !code) { setCheckoutStatus('Enter the code from your email.', true); return; }
+            fetch(DEPLOY_URL + '?action=verifyCode&email=' + encodeURIComponent(email) + '&code=' + encodeURIComponent(code))
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success) { setCheckoutStatus(data.error || 'That code is not right.', true); return; }
+                    checkoutToken = data.token;
+                    checkoutTokenEmail = email.toLowerCase();
+                    document.getElementById('checkoutCodeEntry').style.display = 'none';
+                    setCheckoutStatus('Email confirmed. You can place your order now.', false);
+                })
+                .catch(() => setCheckoutStatus('Could not check the code. Please try again.', true));
+        }
+
+        function showConfirmation(firstName, email, orderItems, orderId) {
+            document.getElementById('mainLayout').style.display = 'none';
+            document.getElementById('confirmationPage').classList.add('active');
+
+            document.getElementById('confirmEmail').textContent = email;
+
+            const details = orderItems.map(item => 
+                `<p>${escapeHtml(item.name)} | Size: ${escapeHtml(item.size)}${item.color ? ' | Color: ' + escapeHtml(item.color) : ''} | Qty: ${item.qty} | $${(item.qty * item.price).toFixed(2)}</p>`
+            ).join('');
+
+            const total = orderItems.reduce((sum, item) => sum + (item.qty * item.price), 0);
+
+            const numberLine = orderId ? `<p><strong>Order #${orderId}</strong></p>` : '';
+            document.getElementById('confirmDetails').innerHTML = numberLine + details + `
+                <h3>Order Total</h3>
+                <p style="font-weight: bold; color: #FF6600; font-size: 1.2em;">$${total.toFixed(2)}</p>
+            `;
+        }
+
+        function startNewOrder() {
+            document.getElementById('confirmationPage').classList.remove('active');
+            document.getElementById('mainLayout').style.display = 'grid';
+            updateUI();
+            window.scrollTo(0, 0);
+        }
+
+        // v5.27 - escapes text before it is placed into the page
+        function escapeHtml(value) {
+            return String(value === null || value === undefined ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function lookupOrders() {
+            const email = document.getElementById('lookupEmail').value.trim();
+            if (!email) {
+                alert('Please enter an email address');
+                return;
+            }
+
+            fetch(DEPLOY_URL + '?action=lookup&email=' + encodeURIComponent(email))
+                .then(response => response.json())
+                .then(data => {
+                    displayLookupResults(data.orders);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('lookupResults').innerHTML = '<p style="color: red;">Error fetching orders.</p>';
+                });
+        }
+
+        function displayLookupResults(orders) {
+            const resultsDiv = document.getElementById('lookupResults');
+            
+            if (!orders || orders.length === 0) {
+                resultsDiv.innerHTML = '<p style="color: #666;">No orders found for this email.</p>';
+                return;
+            }
+
+            resultsDiv.innerHTML = orders.map(order => `
+                <div class="order-result">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">Order #${escapeHtml(order.orderId || order.id || 'N/A')}</div>
+                        </div>
+                        <div class="order-date">Total: $${(order.total || order.items.reduce((sum, item) => sum + (item.qty * item.price), 0)).toFixed(2)}</div>
+                    </div>
+                    <ul class="order-items">
+                        ${order.items.map(item => `
+                            <li class="order-item">
+                                <strong>${escapeHtml(item.name)}</strong> | Size: ${escapeHtml(item.size)}${item.color ? ' | Color: ' + escapeHtml(item.color) : ''} | Qty: ${item.qty}
+                            </li>
+                        `).join('')}
+                    </ul>
+                    
+                    <!-- Add Product Inline -->
+                    <div style="background: #f0f8ff; padding: 15px; border-radius: 4px; margin: 15px 0; border-left: 4px solid #1F4E78;">
+                        <h4 style="margin: 0 0 10px 0; color: #1F4E78;">➕ Add More Items</h4>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <select id="addProduct-${order.orderId}" style="flex: 1; min-width: 150px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">-- Select product --</option>
+                            </select>
+                            <select id="addSize-${order.orderId}" style="flex: 0.8; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="XS">XS</option>
+                                <option value="Small">Small</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="Large">Large</option>
+                                <option value="XL">XL</option>
+                                <option value="2XL">2XL</option>
+                                <option value="3XL">3XL</option>
+                                <option value="4XL">4XL</option> <!-- v5.30 - 4XL added -->
+                            </select>
+                            <input type="number" id="addQty-${order.orderId}" min="1" max="10" value="1" style="flex: 0.6; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <button onclick="addToOrderFromStorefront('${order.orderId}', '${order.firstName || ''}', '${order.lastName || ''}', '${document.getElementById('lookupEmail').value}')" style="background: #FF6600; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold;">Add</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-modify" onclick="modifyOrderRedirect('${document.getElementById('lookupEmail').value}')">Modify Order</button>
+                </div>
+            `).join('');
+            
+            // Populate product dropdowns for each order
+            orders.forEach(order => {
+                const sport = order.items[0]?.sport || 'Volleyball';
+                const productSelect = document.getElementById(`addProduct-${order.orderId}`);
+                if (productSelect) {
+                    products.forEach((p, idx) => {
+                        if (p.sport === sport) {
+                            const option = document.createElement('option');
+                            option.value = idx;
+                            option.textContent = `${p.name} - $${p.price}`;
+                            productSelect.appendChild(option);
+                        }
+                    });
+                }
+            });
+        }
+
+        function modifyOrderRedirect(email) {
+            // v5.37 - opens the lookup page in a new tab (same site address as the other lookup links)
+            const url = 'https://sites.google.com/view/newblacksheepmerch/home/modify?authuser=0&email=' + encodeURIComponent(email);
+            window.open(url, '_blank');
+        }
+
+        function addToOrderFromStorefront(orderId, firstName, lastName, email) {
+            const productIdx = document.getElementById(`addProduct-${orderId}`).value;
+            const size = document.getElementById(`addSize-${orderId}`).value;
+            const qty = parseInt(document.getElementById(`addQty-${orderId}`).value);
+            
+            if (!productIdx) {
+                alert('Please select a product');
+                return;
+            }
+            
+            // Get product details
+            const product = products[productIdx];
+            
+            // Create modification data
+            const modData = {
+                orderId: orderId,
+                email: email,
+                firstName: firstName,
+                lastName: lastName,
+                newItem: {
+                    name: product.name,
+                    size: size,
+                    qty: qty,
+                    price: product.price,
+                    sport: product.sport
+                },
+                action: 'addItem'
+            };
+            
+            fetch(DEPLOY_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(modData)
+            })
+            .then(() => {
+                alert('✅ Item added to your order!');
+                lookupOrders(); // Refresh the order display
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ Error adding item. Please try again.');
+            });
+        }
+
+        function deleteModifyItem(idx) {
+            if (!currentModifyingOrder) return;
+            
+            if (confirm('Remove this item from your order?')) {
+                currentModifyingOrder.items.splice(idx, 1);
+                
+                if (currentModifyingOrder.items.length === 0) {
+                    alert('All items removed. Click "Cancel entire order" checkbox if you want to cancel, or add items back.');
+                    return;
+                }
+                
+                // Refresh modal
+                const modal = document.getElementById('modifyModal');
+                const orderId = modal.getAttribute('data-order-id');
+                openModifyModal(orderId, currentModifyingOrder);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modifyModal').classList.remove('active');
+            currentModifyingOrder = null;
+        }
+
+        function submitModification(orderId) {
+            if (!currentModifyingOrder) {
+                alert('Order data not found.');
+                return;
+            }
+
+            // Check if canceling entire order
+            const cancelOrder = document.getElementById('cancelOrderCheckbox').checked;
+            if (cancelOrder) {
+                if (!confirm('Are you sure you want to cancel your entire order? This action cannot be undone.')) {
+                    return;
+                }
+            }
+
+            const order = currentModifyingOrder;
+            const changes = [];
+            const modifiedItems = [];
+            let totalPrice = 0;
+
+            if (cancelOrder) {
+                // Entire order cancellation
+                changes.push({
+                    description: 'Entire order cancelled',
+                    fromValue: order.items.length + ' items',
+                    toValue: 'No items'
+                });
+            } else {
+                // Track changes for each item
+                order.items.forEach((item, idx) => {
+                    // Skip if this is a newly added item
+                    if (item.isNew) {
+                        changes.push({
+                            description: `Added: ${escapeHtml(item.name)}`,
+                            fromValue: 'N/A',
+                            toValue: `Size ${escapeHtml(item.size)}, Qty ${item.qty}`
+                        });
+                        modifiedItems.push({
+                            name: item.name,
+                            size: item.size,
+                            qty: item.qty,
+                            price: item.price,
+                            sport: item.sport || 'Volleyball',
+                            status: 'added'
+                        });
+                        totalPrice += item.qty * item.price;
+                        return;
+                    }
+
+                    const sizeEl = document.getElementById(`size-${idx}`);
+                    const qtyEl = document.getElementById(`qty-${idx}`);
+                    
+                    if (!sizeEl || !qtyEl) return; // Item was deleted
+
+                    const newSize = sizeEl.value;
+                    const newQty = parseInt(qtyEl.value);
+                    const originalSize = item.size;
+                    const originalQty = item.qty;
+
+                    // Track changes
+                    if (newSize !== originalSize || newQty !== originalQty) {
+                        if (newSize !== originalSize) {
+                            changes.push({
+                                description: `${escapeHtml(item.name)} size`,
+                                fromValue: originalSize,
+                                toValue: newSize
+                            });
+                        }
+                        if (newQty !== originalQty) {
+                            changes.push({
+                                description: `${escapeHtml(item.name)} quantity`,
+                                fromValue: originalQty,
+                                toValue: newQty
+                            });
+                        }
+                    }
+
+                    modifiedItems.push({
+                        name: item.name,
+                        size: newSize,
+                        qty: newQty,
+                        price: item.price,
+                        sport: item.sport || 'Volleyball',
+                        status: 'modified'
+                    });
+
+                    totalPrice += newQty * item.price;
+                });
+            }
+
+            if (!cancelOrder && changes.length === 0) {
+                alert('No changes made.');
+                return;
+            }
+
+            const email = document.getElementById('lookupEmail').value.trim();
+            const customerName = order.customerName || '';
+            const nameParts = customerName.split(' ');
+            const firstName = nameParts[0] || '';
+            const lastName = nameParts.slice(1).join(' ') || '';
+
+            const modificationData = {
+                orderId: orderId,
+                email: email,
+                firstName: firstName,
+                lastName: lastName,
+                items: cancelOrder ? [] : modifiedItems,
+                changes: changes,
+                total: cancelOrder ? 0 : totalPrice,
+                cancelOrder: cancelOrder,
+                timestamp: new Date().toISOString()
+            };
+
+            fetch(DEPLOY_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(modificationData)
+            })
+            .then(() => {
+                closeModal();
+                showModificationConfirmation(orderId, cancelOrder ? [] : modifiedItems, changes, cancelOrder ? 0 : totalPrice, cancelOrder);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error saving changes.');
+            });
+        }
+
+        function showModificationConfirmation(orderId, items, changes, total, cancelOrder) {
+            document.getElementById('mainLayout').style.display = 'none';
+            document.getElementById('modificationConfirmationPage').classList.add('active');
+
+            document.getElementById('modConfirmOrderId').textContent = 'Order ID: ' + orderId;
+
+            if (cancelOrder) {
+                document.getElementById('modConfirmDetails').innerHTML = `
+                    <div style="padding: 20px; background: #ffe8e8; border-radius: 5px; text-align: center;">
+                        <h3 style="color: #dc3545;">⚠️ Order Cancelled</h3>
+                        <p>Your order has been successfully cancelled. All items have been removed.</p>
+                        <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                            A confirmation email has been sent to you. If you have questions, please contact us.
+                        </p>
+                    </div>
+                `;
+            } else {
+                const details = items.map(item => 
+                    `<p>${escapeHtml(item.name)} | Size: ${escapeHtml(item.size)}${item.color ? ' | Color: ' + escapeHtml(item.color) : ''} | Qty: ${item.qty} | $${(item.qty * item.price).toFixed(2)}</p>`
+                ).join('');
+
+                document.getElementById('modConfirmDetails').innerHTML = details + `
+                    <h3>New Total</h3>
+                    <p style="font-weight: bold; color: #FF6600; font-size: 1.2em;">$${total.toFixed(2)}</p>
+                `;
+            }
+        }
+
+        function returnToOrders() {
+            document.getElementById('modificationConfirmationPage').classList.remove('active');
+            document.getElementById('mainLayout').style.display = 'grid';
+            lookupOrders();
+            window.scrollTo(0, 0);
+        }
+    </script>
+    <!--
+    ==============================================================================
+     N.E.W. BLACK SHEEP MERCHANDISE - STOREFRONT PAGE
+     Storefront v5.44 (2026-12-05)
+     CHANGELOG
+     v5.44 - Shows a note when this browser cannot keep the cart (storage blocked). Needs no script change.
+     v5.43 - Cart restored as soon as the page loads (so a refresh brings it back). Header cart button shows the total items and goes to the cart.
+     v5.42 - Adding to the cart checks the quantity with the server (checkStock, Apps Script v5.50) against what is left, including the cart. Needs Apps Script v5.50.
+     v5.41 - The Add button is no longer cut off on narrow cards (size on its own row). The quantity is limited by the size's stock message (Hurry 2, A few left 5, otherwise 10); the server still checks the real count. Needs no script change.
+     v5.40 - The cart is kept in this browser (localStorage) and restored on the next visit, so closing the browser during checkout does not lose it. Cleared after the order is placed. Needs no script change.
+     v5.39 - Product cards say "Limited sizes available" when some sizes are tracked and in stock. Shows "Sold out" when every size is at zero (unchanged). Needs no script change.
+     v5.38 - Product IDs shown on each product card and in the cart. Needs no script change.
+     v5.37 - All look-up links go to https://sites.google.com/view/newblacksheepmerch/home/modify?authuser=0 and open in a new tab (the full-window setting in v5.34 and v5.35 stopped the links working inside the embedded store).
+     v5.36 - Order form: Phone Number comes before the emailed six-digit code box (the code is still emailed to the order email).
+     v5.35 - Look-up buttons open the lookup page in the full window (target _top), including Modify Order in the lookup results. Thank-you page has a Look up your order link.
+     v5.34 - "View My Orders" link opens in the same window (target _top).
+     v5.33 - Order lookup only: the callout says Look up your order; changes go through the merch admin.
+     v5.32 - Modify callout removed (later restored as lookup only in v5.33); "All sales are final" by the Place Order button and on the thank-you page; Modify sentence removed from the thank-you page.
+     v5.31 - Size dropdown shows stock messages (A few left, Hurry, almost gone, Sold out); Sold out sizes cannot be picked; Sold out product card.
+     v5.30 - Leftover Only products show only their listed sizes; 4XL added to the size lists.
+     Needs Apps Script v5.37.
+    ==============================================================================
+    -->
+    <!-- VERSION: Storefront v5.44 - 2026-12-05 (see Config rows 30-34) -->
+    <div style="text-align:center;font-size:11px;color:#999;padding:8px;">Storefront v5.44 · 2026-12-05</div>
+</body>
+</html>
