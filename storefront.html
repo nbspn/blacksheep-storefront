@@ -646,7 +646,7 @@
                 <p style="color: #666; margin-bottom: 15px;">
                     To change or cancel an order, please contact the merch admin.
                 </p>
-                <a href="https://sites.google.com/view/newblacksheepmerch/home/modify?authuser=0" style="display: inline-block; background: #FF6600; color: white; padding: 12px 30px; border-radius: 4px; text-decoration: none; font-weight: bold;">
+                <a href="https://sites.google.com/view/newblacksheepmerch/Home/modify?authuser=0" style="display: inline-block; background: #FF6600; color: white; padding: 12px 30px; border-radius: 4px; text-decoration: none; font-weight: bold;">
                     View My Orders
                 </a>
             </div>
@@ -725,7 +725,7 @@
                     <h3>Next Steps</h3>
                     <p>Our merchandise team will review your order. You'll receive a payment link via email after the order period closes.</p>
                     <p style="margin-top: 15px; font-weight: bold; color: #B00020;">All sales are final.</p><!-- v5.32 -->
-                    <p style="margin-top: 15px;"><a href="https://sites.google.com/view/newblacksheepmerch/home/modify?authuser=0" style="color: #1F4E78; font-weight: bold;">Look up your order</a> · To change or cancel an order, please contact the merch admin.</p><!-- v5.35 -->
+                    <p style="margin-top: 15px;"><a href="https://sites.google.com/view/newblacksheepmerch/Home/modify?authuser=0" style="color: #1F4E78; font-weight: bold;">Look up your order</a> · To change or cancel an order, please contact the merch admin.</p><!-- v5.35 -->
                 </div>
                 <button class="btn-primary" id="startNewOrderBtn">Place Another Order</button>
             </div>
@@ -1521,7 +1521,7 @@
 
         function modifyOrderRedirect(email) {
             // v5.37 - opens the lookup page in a new tab (same site address as the other lookup links)
-            const url = 'https://sites.google.com/view/newblacksheepmerch/home/modify?authuser=0&email=' + encodeURIComponent(email);
+            const url = 'https://sites.google.com/view/newblacksheepmerch/Home/modify?authuser=0&email=' + encodeURIComponent(email);
             window.open(url, '_blank');
         }
 
@@ -1768,7 +1768,7 @@
      v5.40 - The cart is kept in this browser (localStorage) and restored on the next visit, so closing the browser during checkout does not lose it. Cleared after the order is placed. Needs no script change.
      v5.39 - Product cards say "Limited sizes available" when some sizes are tracked and in stock. Shows "Sold out" when every size is at zero (unchanged). Needs no script change.
      v5.38 - Product IDs shown on each product card and in the cart. Needs no script change.
-     v5.37 - All look-up links go to https://sites.google.com/view/newblacksheepmerch/home/modify?authuser=0 and open in a new tab (the full-window setting in v5.34 and v5.35 stopped the links working inside the embedded store).
+     v5.37 - All look-up links go to https://sites.google.com/view/newblacksheepmerch/Home/modify?authuser=0 and open in a new tab (the full-window setting in v5.34 and v5.35 stopped the links working inside the embedded store).
      v5.36 - Order form: Phone Number comes before the emailed six-digit code box (the code is still emailed to the order email).
      v5.35 - Look-up buttons open the lookup page in the full window (target _top), including Modify Order in the lookup results. Thank-you page has a Look up your order link.
      v5.34 - "View My Orders" link opens in the same window (target _top).
