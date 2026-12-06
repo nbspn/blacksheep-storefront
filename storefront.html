@@ -1111,10 +1111,9 @@
         }
 
         function clearCart() {
-            if (confirm('Clear your entire cart?')) {
-                cart = [];
-                updateUI();
-            }
+        // v5.45 - no confirm() pop-up: browsers block pop-ups inside embedded frames, so Clear did nothing on the Site
+        cart = [];
+        updateUI();
         }
 
         function updateUI() {
