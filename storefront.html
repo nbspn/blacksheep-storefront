@@ -646,7 +646,7 @@
                 <p style="color: #666; margin-bottom: 15px;">
                     To change or cancel an order, please contact the merch admin.
                 </p>
-                <a href="https://sites.google.com/view/newblacksheepmerch/Home/modify" style="display: inline-block; background: #FF6600; color: white; padding: 12px 30px; border-radius: 4px; text-decoration: none; font-weight: bold;">
+                <a href="https://nbspn.github.io/blacksheep-storefront/lookup.html" style="display: inline-block; background: #FF6600; color: white; padding: 12px 30px; border-radius: 4px; text-decoration: none; font-weight: bold;">
                     View My Orders
                 </a>
             </div>
@@ -725,7 +725,7 @@
                     <h3>Next Steps</h3>
                     <p>Our merchandise team will review your order. You'll receive a payment link via email after the order period closes.</p>
                     <p style="margin-top: 15px; font-weight: bold; color: #B00020;">All sales are final.</p><!-- v5.32 -->
-                    <p style="margin-top: 15px;"><a href="https://sites.google.com/view/newblacksheepmerch/Home/modify?authuser=0" style="color: #1F4E78; font-weight: bold;">Look up your order</a> · To change or cancel an order, please contact the merch admin.</p><!-- v5.35 -->
+                    <p style="margin-top: 15px;"><a href="https://nbspn.github.io/blacksheep-storefront/lookup.html" style="color: #1F4E78; font-weight: bold;">Look up your order</a> · To change or cancel an order, please contact the merch admin.</p><!-- v5.35 -->
                 </div>
                 <button class="btn-primary" id="startNewOrderBtn">Place Another Order</button>
             </div>
@@ -1521,7 +1521,7 @@
 
         function modifyOrderRedirect(email) {
             // v5.37 - opens the lookup page in a new tab (same site address as the other lookup links)
-            const url = 'https://sites.google.com/view/newblacksheepmerch/Home/modify?authuser=0&email=' + encodeURIComponent(email);
+            const url = 'https://nbspn.github.io/blacksheep-storefront/lookup.html&email=' + encodeURIComponent(email);
             window.open(url, '_blank');
         }
 
