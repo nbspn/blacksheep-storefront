@@ -471,6 +471,31 @@
             font-size: 1.3em;
         }
 
+        /* v5.47 - product photo opens in a window that zooms */
+        .photo-wrap { position: relative; display: block; width: 100%; padding: 0; border: none; background: none; cursor: zoom-in; font: inherit; }
+        .photo-wrap:focus-visible { outline: 3px solid #FF6600; outline-offset: -3px; }
+        .photo-hint { position: absolute; right: 8px; bottom: 10px; background: rgba(0, 32, 91, 0.85); color: #fff; border-radius: 14px; padding: 4px 10px; font-size: 12px; font-weight: bold; pointer-events: none; }
+        .zoom-box { display: none; position: fixed; inset: 0; z-index: 2000; background: #fff; flex-direction: column; }
+        .zoom-box.active { display: flex; }
+        .zoom-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #00205B; color: #fff; }
+        .zoom-name { flex: 1; min-width: 0; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .zoom-btn { min-width: 44px; height: 44px; padding: 0 12px; border: none; border-radius: 8px; background: #fff; color: #00205B; font-size: 20px; font-weight: bold; cursor: pointer; }
+        .zoom-btn:disabled { opacity: 0.45; cursor: default; }
+        .zoom-btn:focus-visible { outline: 3px solid #FF6600; }
+        #zoomClose { background: #FF6600; color: #fff; }
+        .zoom-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; }
+        .zoom-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; pointer-events: none; }
+        /* v5.48 - what is printed: small front/back pictures on the card, and arrows in the zoom window */
+        .print-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px 0; flex-wrap: wrap; }
+        .print-label { font-size: 12px; color: #1F4E78; font-weight: bold; }
+        .print-thumb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; border: 2px solid #ddd; border-radius: 8px; background: #fff; cursor: zoom-in; font-size: 11px; color: #333; }
+        .print-thumb:hover, .print-thumb:focus-visible { border-color: #FF6600; outline: none; }
+        .print-thumb img { width: 64px; height: 44px; object-fit: contain; display: block; }
+        .zoom-nav { background: #00205B; color: #fff; }
+        .zoom-controls .zoom-nav:disabled { visibility: hidden; }
+        .zoom-count { align-self: center; font-size: 13px; color: #00205B; min-width: 44px; text-align: center; }
+        .zoom-controls { display: flex; justify-content: center; gap: 8px; padding: 10px; background: #f0f2f7; }
+
         .modal-title {
             font-size: 1.4em;
             font-weight: bold;
@@ -753,6 +778,25 @@
         </div>
     </div>
 
+    <!-- v5.47 - photo zoom window -->
+    <div class="zoom-box" id="zoomBox" role="dialog" aria-modal="true" aria-labelledby="zoomName">
+        <div class="zoom-bar">
+            <div class="zoom-name" id="zoomName"></div>
+            <button type="button" class="zoom-btn" id="zoomClose" aria-label="Close photo">×</button>
+        </div>
+        <div class="zoom-stage" id="zoomStage">
+            <img id="zoomImg" alt="" draggable="false" />
+        </div>
+        <div class="zoom-controls">
+            <button type="button" class="zoom-btn zoom-nav" id="zoomPrev" aria-label="Previous picture">‹</button><!-- v5.48 -->
+            <button type="button" class="zoom-btn" id="zoomOut" aria-label="Zoom out">−</button>
+            <button type="button" class="zoom-btn" id="zoomReset" style="font-size: 15px;">Full photo</button>
+            <button type="button" class="zoom-btn" id="zoomIn" aria-label="Zoom in">+</button>
+            <button type="button" class="zoom-btn zoom-nav" id="zoomNext" aria-label="Next picture">›</button><!-- v5.48 -->
+            <span class="zoom-count" id="zoomCount"></span><!-- v5.48 - e.g. 2 of 3 -->
+        </div>
+    </div>
+
     <script>
         const SHEET_ID = '1JsAGfGnpQC4gc7uF7-SQ2--vLUwYxsDylhmLF7DWa9g';
         const DEPLOY_URL = 'https://script.google.com/macros/s/AKfycbz8Rp8SkF4LG-JBIQBFU0JHh-Z6GmfbaQtmBMEV6dNtEXtTvviaVGy_eaQyNUYoQvhk/exec'; // v5.0: matches Config row 25
@@ -979,25 +1023,80 @@
             });
         }
 
+        // v5.46 - this product's extra charge for a size, from the Size Upcharges tab (sent with each product); 0 when none is set
+        function sizeExtra(product, size) {
+            return Number((product.upcharges || {})[size]) || 0;
+        }
+
+        // v5.46 - the price a customer pays for one item in this size; matches the server's price (priceOrderItems)
+        function priceForSize(product, size) {
+            return Math.round((product.price + sizeExtra(product, size)) * 100) / 100;
+        }
+
+        // v5.48 - pictures of what is printed, kept in the Blacksheep Products Drive folder (owned by the club account):
+        //   design_front_logo.jpg and design_back_mission.jpg. To change them, replace the file contents in Drive (keep the file)
+        //   or upload new ones and put their file IDs here. Cards load a small copy (w200); the zoom window loads a large one (w1600).
+        const PRINT_FRONT_ID = '1GN-y2WUl51pU-37LSQQwB_kgwDGPdkAm';
+        const PRINT_BACK_ID = '1-Dx5xSjQQSB2xH1NDJJHsjWV9uPH0ECq';
+        const driveImage = (id, width) => 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + width;
+
+        // v5.48 - the pictures for one product: its photo, then the front logo when the description mentions the logo,
+        // then the back mission statement when the description says "mission statement on the back"
+        function productSlides(product) {
+            const text = String(product.description || '');
+            const slides = [{ src: product.image, label: product.name, photo: true }];
+            if (/\blogo\b/i.test(text)) slides.push({ src: driveImage(PRINT_FRONT_ID, 1600), thumb: driveImage(PRINT_FRONT_ID, 200), label: 'Front: Black Sheep logo', short: 'Front' });
+            if (/mission statement on the back/i.test(text)) slides.push({ src: driveImage(PRINT_BACK_ID, 1600), thumb: driveImage(PRINT_BACK_ID, 200), label: 'Back: team mission statement', short: 'Back' });
+            return slides;
+        }
+
+        // v5.47 - reads the sizes a product comes in from its description (Products tab, column D; also on the Admin page):
+        //   "Sizes S–4XL" or "Youth sizes S-XL" or "Sizes XS to 6XL" -> that range;  "One size" or "Adjustable" -> One Size.
+        // Returns null when the description names no sizes; the product then shows the standard size list, as before.
+        function sizesFromDescription(text) {
+            const order = ['XS', 'Small', 'Medium', 'Large', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'];
+            const names = { S: 'Small', SMALL: 'Small', M: 'Medium', MEDIUM: 'Medium', L: 'Large', LARGE: 'Large' };
+            const size = '(XS|X?L|[2-6]XL|S|M|Small|Medium|Large)';
+            const range = String(text || '').match(new RegExp('\\bsizes?:?\\s+' + size + '\\s*(?:-|\u2010|\u2011|\u2013|\u2014|to|through)\\s*' + size + '\\b', 'i'));
+            if (range) {
+                const at = v => order.indexOf(names[v.toUpperCase()] || v.toUpperCase());
+                const from = at(range[1]), to = at(range[2]);
+                if (from >= 0 && to >= from) return order.slice(from, to + 1);
+            }
+            if (/\bone size\b|\badjustable\b/i.test(String(text || ''))) return ['One Size'];
+            return null;
+        }
+
         function createProductCard(product) {
-            const allSizes = ['XS', 'Small', 'Medium', 'Large', 'XL', '2XL', '3XL', '4XL']; // v5.30 - 4XL added for vendors that offer it
+            const listed = sizesFromDescription(product.description); // v5.47 - the sizes named in the product's description, or null
+            const allSizes = listed || ['XS', 'Small', 'Medium', 'Large', 'XL', '2XL', '3XL', '4XL'] // v5.30 - 4XL added for vendors that offer it
+                .concat(['5XL', '6XL'].filter(s => sizeExtra(product, s) > 0)); // v5.46 - 5XL and 6XL show only on products with an upcharge set for that size
             // v5.30 - "Leftover Only" products show only the sizes the server lists (sizes with stock left). Other products show every size.
             const sizes = product.leftoverOnly ? allSizes.filter(s => (product.sizes || []).includes(s)) : allSizes;
             // v5.31 - the server says when the whole product is sold out; leftover products with nothing left are sold out too
-            const soldOut = product.soldOut === true || (product.leftoverOnly && sizes.length === 0);
+            const soldOut = product.soldOut === true || (product.leftoverOnly && sizes.length === 0)
+                || (!!listed && sizes.length > 0 && sizes.every(s => (product.stock || {})[s] === 'Sold out')); // v5.47 - sold out when every size this product comes in is sold out
             
             const card = document.createElement('div');
             card.className = 'product-card';
             const colorRow = (product.colors && product.colors.length)
                 ? `<div class="color-row" style="margin: 8px 0 4px 0;"><div style="font-size: 12px; color: #1F4E78; font-weight: bold; margin-bottom: 4px;">Color</div><div class="color-chips">${product.colors.map(c => `<button type="button" class="color-chip" data-product="${product.id}" data-color="${escapeHtml(c.name)}"><span class="swatch" style="background:${escapeHtml(c.hex)}"></span>${escapeHtml(c.name)}</button>`).join('')}</div></div>`
                 : '';
+            const slides = productSlides(product); // v5.48
+            const printRow = slides.length > 1
+                ? `<div class="print-row"><span class="print-label">Printed:</span>${slides.slice(1).map((sl, n) => `<button type="button" class="print-thumb" data-slide="${n + 1}" aria-label="See ${escapeHtml(sl.label)}"><img src="${escapeHtml(sl.thumb)}" alt="" loading="lazy" />${escapeHtml(sl.short)}</button>`).join('')}</div>`
+                : '';
             card.innerHTML = `
-                <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" class="product-image" style="width: 100%; height: 200px; object-fit: cover; background: #f0f0f0;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22250%22 height=%22200%22%3E%3Crect fill=%22%23ddd%22 width=%22250%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2214%22 fill=%22%23999%22 text-anchor=%22middle%22 dy=%22.3em%22%3EImage not available%3C/text%3E%3C/svg%3E'" />
+                <button type="button" class="photo-wrap" aria-label="Enlarge photo of ${escapeHtml(product.name)}">
+                    <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" class="product-image" style="width: 100%; height: 200px; object-fit: cover; background: #f0f0f0;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22250%22 height=%22200%22%3E%3Crect fill=%22%23ddd%22 width=%22250%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2214%22 fill=%22%23999%22 text-anchor=%22middle%22 dy=%22.3em%22%3EImage not available%3C/text%3E%3C/svg%3E'" />
+                    <span class="photo-hint">🔍 Tap to zoom</span>
+                </button>
                 <div class="product-info">
                     <div class="product-name">${escapeHtml(product.name)}</div>
                     <div class="product-id" style="font-size: 12px; color: #666;">Product ID ${escapeHtml(product.id)}</div>
                     <div class="product-description">${escapeHtml(product.description)}</div>
                     <div class="product-price">$${product.price.toFixed(2)}</div>
+                    ${printRow}
                     ${colorRow}
                     ${!soldOut && Object.values(product.stock || {}).some(m => m !== 'Sold out')
                         ? '<div class="product-limited" style="font-weight: bold; color: #1F4E78; margin-top: 10px;">Limited sizes available</div>' // v5.39
@@ -1006,12 +1105,12 @@
                         ? '<div class="product-soldout" style="font-weight: bold; color: #B00020; margin-top: 10px;">Sold out</div>'
                         : `<div class="product-controls">
                         <select class="size-select" data-product="${product.id}">
-                            <option value="">Size</option>
+                            ${sizes.length === 1 && sizes[0] === 'One Size' ? '' : '<option value="">Size</option>' /* v5.47 - One Size is already chosen */}
                             ${sizes.map(size => {
                                 // v5.31 - public message per size (A few left, Hurry, almost gone, Sold out); Sold out sizes cannot be picked
                                 const msg = (product.stock || {})[size] || '';
                                 const gone = msg === 'Sold out';
-                                return `<option value="${size}"${gone ? ' disabled' : ''}>${size}${msg ? ' - ' + msg : ''}</option>`;
+                                return `<option value="${size}"${gone ? ' disabled' : ''}>${size}${sizeExtra(product, size) > 0 ? ' (+$' + sizeExtra(product, size).toFixed(2) + ')' : ''}${msg ? ' - ' + msg : ''}</option>`; // v5.46 - shows the size upcharge
                             }).join('')}
                         </select>
                         <input type="number" class="qty-input" data-product="${product.id}" placeholder="Qty" min="1" max="10" value="1" />
@@ -1021,8 +1120,183 @@
                     </div>`}
                 </div>
             `;
+            // v5.47 - tapping the photo opens the zoom window
+            const photoBtn = card.querySelector('.photo-wrap');
+            photoBtn.addEventListener('click', () => openPhotoZoom(product, photoBtn, 0));
+            card.querySelectorAll('.print-thumb').forEach(b => b.addEventListener('click', () => openPhotoZoom(product, b, Number(b.dataset.slide)))); // v5.48
+            // v5.46 - the card price follows the chosen size
+            const sizeBox = card.querySelector('.size-select');
+            if (sizeBox) {
+                sizeBox.addEventListener('change', () => {
+                    card.querySelector('.product-price').textContent = '$' + priceForSize(product, sizeBox.value).toFixed(2);
+                });
+            }
             return card;
         }
+
+        // v5.47 - Photo zoom window. Zoom with the + and - buttons, a pinch, the mouse wheel or a double tap; drag to move around.
+        // Close with the x, the Esc key, or a tap beside the photo.
+        const zoom = { scale: 1, x: 0, y: 0, max: 4, pointers: new Map(), moved: false, pinched: false, lastTap: 0, opener: null, pinch: 0 };
+
+        // Keeps the photo inside the window, then draws it
+        function drawZoom() {
+            const stage = document.getElementById('zoomStage');
+            const img = document.getElementById('zoomImg');
+            const fit = img.naturalWidth ? Math.min(stage.clientWidth / img.naturalWidth, stage.clientHeight / img.naturalHeight) : 0;
+            const limitX = Math.max(0, (img.naturalWidth * fit * zoom.scale - stage.clientWidth) / 2);
+            const limitY = Math.max(0, (img.naturalHeight * fit * zoom.scale - stage.clientHeight) / 2);
+            zoom.x = Math.min(limitX, Math.max(-limitX, zoom.x));
+            zoom.y = Math.min(limitY, Math.max(-limitY, zoom.y));
+            img.style.transform = `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`;
+            document.getElementById('zoomOut').disabled = zoom.scale <= 1;
+            document.getElementById('zoomIn').disabled = zoom.scale >= zoom.max;
+        }
+
+        // Zooms to a scale, keeping the point (measured from the middle of the window) in place
+        function zoomTo(scale, px, py) {
+            const next = Math.min(zoom.max, Math.max(1, scale));
+            const k = next / zoom.scale;
+            zoom.x = (px || 0) - ((px || 0) - zoom.x) * k;
+            zoom.y = (py || 0) - ((py || 0) - zoom.y) * k;
+            zoom.scale = next;
+            drawZoom();
+        }
+
+        function zoomPoint(clientX, clientY) {
+            const r = document.getElementById('zoomStage').getBoundingClientRect();
+            return [clientX - r.left - r.width / 2, clientY - r.top - r.height / 2];
+        }
+
+        // v5.48 - shows one picture of the open product (0 = its photo, then front, then back)
+        function showSlide(n) {
+            const slides = zoom.slides;
+            zoom.i = Math.max(0, Math.min(slides.length - 1, n));
+            const sl = slides[zoom.i];
+            const img = document.getElementById('zoomImg');
+            img.onload = drawZoom;
+            img.src = sl.first || sl.src; // the card photo shows at once; the larger one replaces it when it has loaded
+            img.alt = sl.label;
+            if (sl.first && sl.src !== sl.first) {
+                const big = new Image(), want = zoom.i, opener = zoom.opener;
+                big.onload = () => { if (zoom.opener === opener && zoom.i === want) img.src = sl.src; };
+                big.src = sl.src;
+            }
+            document.getElementById('zoomName').textContent = sl.photo ? sl.label : zoom.name + ' - ' + sl.label;
+            document.getElementById('zoomPrev').disabled = zoom.i === 0;
+            document.getElementById('zoomNext').disabled = zoom.i === slides.length - 1;
+            document.getElementById('zoomCount').textContent = slides.length > 1 ? (zoom.i + 1) + ' of ' + slides.length : '';
+            zoom.scale = 1; zoom.x = 0; zoom.y = 0;
+            drawZoom();
+        }
+
+        function openPhotoZoom(product, opener, start) {
+            const shown = opener.closest('.product-card').querySelector('.photo-wrap img').src;
+            const slides = productSlides(product);
+            if (shown.startsWith('data:')) { // "Image not available" picture: only the printed pictures can be shown
+                slides.shift();
+                if (!slides.length) return;
+                start = Math.max(0, (start || 0) - 1);
+            } else {
+                slides[0].first = shown;
+                slides[0].src = shown.replace(/([?&]sz=)w\d+/, '$1w1600'); // v5.47 - larger photo for zooming
+            }
+            zoom.slides = slides;
+            zoom.name = product.name;
+            zoom.opener = opener;
+            zoom.pointers.clear();
+            document.getElementById('zoomBox').classList.add('active');
+            document.body.style.overflow = 'hidden'; // the page behind does not scroll
+            showSlide(start || 0);
+            document.getElementById('zoomClose').focus();
+        }
+
+        function closePhotoZoom() {
+            document.getElementById('zoomBox').classList.remove('active');
+            document.body.style.overflow = '';
+            if (zoom.opener) zoom.opener.focus({ preventScroll: true });
+            zoom.opener = null;
+        }
+
+        (function setUpPhotoZoom() {
+            const stage = document.getElementById('zoomStage');
+            const box = document.getElementById('zoomBox');
+            document.getElementById('zoomClose').addEventListener('click', closePhotoZoom);
+            document.getElementById('zoomIn').addEventListener('click', () => zoomTo(zoom.scale * 1.5));
+            document.getElementById('zoomOut').addEventListener('click', () => zoomTo(zoom.scale / 1.5));
+            document.getElementById('zoomReset').addEventListener('click', () => zoomTo(1));
+            document.getElementById('zoomPrev').addEventListener('click', () => showSlide(zoom.i - 1)); // v5.48
+            document.getElementById('zoomNext').addEventListener('click', () => showSlide(zoom.i + 1)); // v5.48
+            window.addEventListener('resize', () => { if (zoom.opener) drawZoom(); });
+
+            document.addEventListener('keydown', e => {
+                if (!zoom.opener) return;
+                if (e.key === 'Escape') closePhotoZoom();
+                if (e.key === '+' || e.key === '=') zoomTo(zoom.scale * 1.5);
+                if (e.key === '-') zoomTo(zoom.scale / 1.5);
+                if (e.key === 'ArrowLeft') showSlide(zoom.i - 1); // v5.48
+                if (e.key === 'ArrowRight') showSlide(zoom.i + 1); // v5.48
+                if (e.key === 'Tab') { // keep the keyboard inside the window
+                    const b = [...box.querySelectorAll('button:not(:disabled)')];
+                    const i = b.indexOf(document.activeElement);
+                    e.preventDefault();
+                    b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+                }
+            });
+
+            stage.addEventListener('wheel', e => {
+                e.preventDefault();
+                zoomTo(zoom.scale * Math.exp(-e.deltaY * 0.002), ...zoomPoint(e.clientX, e.clientY));
+            }, { passive: false });
+
+            const spread = () => {
+                const [a, b] = [...zoom.pointers.values()];
+                return { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid: zoomPoint((a.x + b.x) / 2, (a.y + b.y) / 2) };
+            };
+            stage.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return; // v5.48 - the arrow buttons are not taps on the picture
+                if (zoom.pointers.size >= 2) return;
+                stage.setPointerCapture(e.pointerId);
+                if (!zoom.pointers.size) { zoom.moved = false; zoom.pinched = false; }
+                zoom.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY });
+                if (zoom.pointers.size === 2) { zoom.pinched = true; zoom.pinch = spread(); }
+            });
+            stage.addEventListener('pointermove', e => {
+                const p = zoom.pointers.get(e.pointerId);
+                if (!p) return;
+                const dx = e.clientX - p.x, dy = e.clientY - p.y;
+                p.x = e.clientX; p.y = e.clientY;
+                if (Math.hypot(p.x - p.startX, p.y - p.startY) > 8) zoom.moved = true;
+                if (zoom.pointers.size === 2) {
+                    const now = spread();
+                    zoom.x += now.mid[0] - zoom.pinch.mid[0];
+                    zoom.y += now.mid[1] - zoom.pinch.mid[1];
+                    zoomTo(zoom.scale * now.dist / zoom.pinch.dist, ...now.mid);
+                    zoom.pinch = now;
+                } else {
+                    zoom.x += dx; zoom.y += dy;
+                    drawZoom();
+                }
+            });
+            const lift = e => {
+                const p = zoom.pointers.get(e.pointerId);
+                if (!zoom.pointers.delete(e.pointerId) || e.type === 'pointercancel') return;
+                // v5.48 - a sideways swipe on an unzoomed picture goes to the next or previous picture
+                if (!zoom.pointers.size && !zoom.pinched && zoom.scale === 1 && Math.abs(p.x - p.startX) > 50 && Math.abs(p.x - p.startX) > Math.abs(p.y - p.startY)) {
+                    showSlide(zoom.i + (p.x < p.startX ? 1 : -1));
+                    return;
+                }
+                if (zoom.pointers.size || zoom.moved || zoom.pinched) return;
+                const img = document.getElementById('zoomImg');
+                const [px, py] = zoomPoint(e.clientX, e.clientY);
+                const fit = Math.min(stage.clientWidth / img.naturalWidth, stage.clientHeight / img.naturalHeight);
+                const beside = Math.abs(px - zoom.x) > img.naturalWidth * fit * zoom.scale / 2 || Math.abs(py - zoom.y) > img.naturalHeight * fit * zoom.scale / 2;
+                if (beside) { closePhotoZoom(); return; }
+                if (e.timeStamp - zoom.lastTap < 350) { zoomTo(zoom.scale > 1 ? 1 : 2.5, px, py); zoom.lastTap = 0; }
+                else zoom.lastTap = e.timeStamp;
+            };
+            stage.addEventListener('pointerup', lift);
+            stage.addEventListener('pointercancel', lift);
+        })();
 
         // Color chips: one selected chip per product
         document.addEventListener('click', function(e) {
@@ -1094,12 +1368,13 @@
                 size: size,
                 color: color,
                 qty: qty,
-                price: product.price,
+                price: priceForSize(product, size), // v5.46 - includes the size upcharge
                 sport: product.sport
             });
 
             updateUI();
-            sizeSelect.value = '';
+            sizeSelect.value = sizeSelect.options[0].value; // v5.47 - back to "Size", or stays on One Size (was '')
+            sizeSelect.dispatchEvent(new Event('change')); // v5.46 - card price goes back to the base price
             document.querySelectorAll(`.color-chip[data-product="${productId}"]`).forEach(c => c.classList.remove('selected'));
             qtyInput.value = '1';
             document.querySelector('.cart-section').scrollIntoView({ behavior: 'smooth' });
@@ -1758,8 +2033,12 @@
     <!--
     ==============================================================================
      N.E.W. BLACK SHEEP MERCHANDISE - STOREFRONT PAGE
-     Storefront v5.44 (2026-12-05)
+     Storefront v5.48 (2026-12-20)
      CHANGELOG
+     v5.48 - What is printed: cards show small Front (logo) and Back (mission statement) pictures under the price, and the zoom window steps through photo, front and back (arrows, arrow keys, or swipe). Front shows when the description mentions the logo; Back shows when it says "mission statement on the back". Pictures are design_front_logo.jpg and design_back_mission.jpg in the Blacksheep Products folder. Needs no script change.
+     v5.47 - Photo zoom: tapping a product photo opens the whole photo in a window with zoom in, zoom out, Full photo and close (pinch, mouse wheel, double tap and drag also work). Sizes: the size list follows the sizes named in the product's description ("Sizes S–4XL", "Youth sizes S–XL", "One size", "Adjustable"); a product whose description names no sizes shows the standard list, as before. A product is sold out when every size it comes in is sold out. Needs no script change.
+     v5.46 - Size upcharges: the size list shows the extra, the card price follows the chosen size, and the cart and total include it (they used the base price before, while the server charged the upcharge). 5XL and 6XL show on products that have an upcharge set for them. Works with Apps Script v5.57 or later.
+     v5.45 - Clear cart works inside the embedded Site (no pop-up).
      v5.44 - Shows a note when this browser cannot keep the cart (storage blocked). Needs no script change.
      v5.43 - Cart restored as soon as the page loads (so a refresh brings it back). Header cart button shows the total items and goes to the cart.
      v5.42 - Adding to the cart checks the quantity with the server (checkStock, Apps Script v5.50) against what is left, including the cart. Needs Apps Script v5.50.
@@ -1778,7 +2057,7 @@
      Needs Apps Script v5.37.
     ==============================================================================
     -->
-    <!-- VERSION: Storefront v5.44 - 2026-12-05 (see Config rows 30-34) -->
-    <div style="text-align:center;font-size:11px;color:#999;padding:8px;">Storefront v5.44 · 2026-12-05</div>
+    <!-- VERSION: Storefront v5.48 - 2026-12-20 (see Config rows 30-34) -->
+    <div style="text-align:center;font-size:11px;color:#999;padding:8px;">Storefront v5.48 · 2026-12-20</div>
 </body>
 </html>
