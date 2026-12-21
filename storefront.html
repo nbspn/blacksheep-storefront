@@ -1045,8 +1045,10 @@
         function productSlides(product) {
             const text = String(product.description || '');
             const slides = [{ src: product.image, label: product.name, photo: true }];
-            if (/\blogo\b/i.test(text)) slides.push({ src: driveImage(PRINT_FRONT_ID, 1600), thumb: driveImage(PRINT_FRONT_ID, 200), label: 'Front: Black Sheep logo', short: 'Front' });
-            if (/mission statement on the back/i.test(text)) slides.push({ src: driveImage(PRINT_BACK_ID, 1600), thumb: driveImage(PRINT_BACK_ID, 200), label: 'Back: team mission statement', short: 'Back' });
+            const front = product.printFront === true || ((product.printFront === null || product.printFront === undefined) && /\blogo\b/i.test(text)); // v5.49 - admin checkbox first, else the description
+            const back = product.printBack === true || ((product.printBack === null || product.printBack === undefined) && /mission statement on the back/i.test(text)); // v5.49
+            if (front) slides.push({ src: driveImage(PRINT_FRONT_ID, 1600), thumb: driveImage(PRINT_FRONT_ID, 200), label: 'Front: Black Sheep logo', short: 'Front' });
+            if (back) slides.push({ src: driveImage(PRINT_BACK_ID, 1600), thumb: driveImage(PRINT_BACK_ID, 200), label: 'Back: team mission statement', short: 'Back' });
             return slides;
         }
 
@@ -1068,7 +1070,8 @@
         }
 
         function createProductCard(product) {
-            const listed = sizesFromDescription(product.description); // v5.47 - the sizes named in the product's description, or null
+            const listed = (Array.isArray(product.offeredSizes) && product.offeredSizes.length) ? product.offeredSizes // v5.49 - the sizes set on the admin page (Apps Script v5.59)
+                : sizesFromDescription(product.description); // v5.47 - else the sizes named in the product's description, or null
             const allSizes = listed || ['XS', 'Small', 'Medium', 'Large', 'XL', '2XL', '3XL', '4XL'] // v5.30 - 4XL added for vendors that offer it
                 .concat(['5XL', '6XL'].filter(s => sizeExtra(product, s) > 0)); // v5.46 - 5XL and 6XL show only on products with an upcharge set for that size
             // v5.30 - "Leftover Only" products show only the sizes the server lists (sizes with stock left). Other products show every size.
@@ -2033,8 +2036,9 @@
     <!--
     ==============================================================================
      N.E.W. BLACK SHEEP MERCHANDISE - STOREFRONT PAGE
-     Storefront v5.48 (2026-12-20)
+     Storefront v5.49 (2026-12-20)
      CHANGELOG
+     v5.49 - Sizes and printing come from the admin page (Apps Script v5.59 sends offeredSizes, printFront and printBack). A product with none set still uses its description (v5.47, v5.48), then the standard sizes. Works with Apps Script v5.58 too (description only).
      v5.48 - What is printed: cards show small Front (logo) and Back (mission statement) pictures under the price, and the zoom window steps through photo, front and back (arrows, arrow keys, or swipe). Front shows when the description mentions the logo; Back shows when it says "mission statement on the back". Pictures are design_front_logo.jpg and design_back_mission.jpg in the Blacksheep Products folder. Needs no script change.
      v5.47 - Photo zoom: tapping a product photo opens the whole photo in a window with zoom in, zoom out, Full photo and close (pinch, mouse wheel, double tap and drag also work). Sizes: the size list follows the sizes named in the product's description ("Sizes S–4XL", "Youth sizes S–XL", "One size", "Adjustable"); a product whose description names no sizes shows the standard list, as before. A product is sold out when every size it comes in is sold out. Needs no script change.
      v5.46 - Size upcharges: the size list shows the extra, the card price follows the chosen size, and the cart and total include it (they used the base price before, while the server charged the upcharge). 5XL and 6XL show on products that have an upcharge set for them. Works with Apps Script v5.57 or later.
@@ -2057,7 +2061,7 @@
      Needs Apps Script v5.37.
     ==============================================================================
     -->
-    <!-- VERSION: Storefront v5.48 - 2026-12-20 (see Config rows 30-34) -->
-    <div style="text-align:center;font-size:11px;color:#999;padding:8px;">Storefront v5.48 · 2026-12-20</div>
+    <!-- VERSION: Storefront v5.49 - 2026-12-20 (see Config rows 30-34) -->
+    <div style="text-align:center;font-size:11px;color:#999;padding:8px;">Storefront v5.49 · 2026-12-20</div>
 </body>
 </html>
