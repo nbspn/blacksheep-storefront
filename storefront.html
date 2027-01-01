@@ -1019,7 +1019,7 @@
                 container.appendChild(section);
 
                 // Add product cards to this sport's grid
-                const grid = section.querySelector(`#grid-${sport}`);
+                const grid = section.querySelector('.grid'); // v5.52 - look up the grid directly (a sport name with a space, such as "All Sports", broke the id lookup)
                 sportMap[sport].forEach(product => {
                     const card = createProductCard(product);
                     grid.appendChild(card);
@@ -2042,6 +2042,7 @@
      N.E.W. BLACK SHEEP MERCHANDISE - STOREFRONT PAGE
      Storefront v5.49 (2026-12-20)
      CHANGELOG
+     v5.52 - Fixes "Error loading products." when a product's sport name has a space (such as "All Sports"). The product list is now placed in its section by reference, not by id. No other change.
      v5.51 - Removed the version stamp line at the bottom of the page (customers no longer see it). No other change.
      v5.50 - Volleyball and Baseball sections can be collapsed: tap the section title to hide or show its products. Sections start open. No other change.
      v5.49 - Sizes and printing come from the admin page (Apps Script v5.59 sends offeredSizes, printFront and printBack). A product with none set still uses its description (v5.47, v5.48), then the standard sizes. Works with Apps Script v5.58 too (description only).
@@ -2067,7 +2068,7 @@
      Needs Apps Script v5.37.
     ==============================================================================
     -->
-    <!-- VERSION: Storefront v5.51 - 2027-01-01 (see Config rows 30-34) -->
+    <!-- VERSION: Storefront v5.52 - 2027-01-01 (see Config rows 30-34) -->
 </body>
 </html>
 
