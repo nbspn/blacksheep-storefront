@@ -1005,12 +1005,16 @@
                 
                 const section = document.createElement('div');
                 section.className = 'sport-section';
+                // v5.50 - tap the sport title to collapse or open that section (open by default)
                 section.innerHTML = `
-                    <div class="sport-title">
+                    <details open>
+                    <summary class="sport-title" style="cursor:pointer;list-style:none;">
                         <span>${emoji}</span>
                         <span>${escapeHtml(sport)} Merchandise</span>
-                    </div>
+                        <span style="margin-left:auto;font-size:0.6em;">&#9662;</span>
+                    </summary>
                     <div class="grid" id="grid-${sport}"></div>
+                    </details>
                 `;
                 container.appendChild(section);
 
@@ -2038,6 +2042,7 @@
      N.E.W. BLACK SHEEP MERCHANDISE - STOREFRONT PAGE
      Storefront v5.49 (2026-12-20)
      CHANGELOG
+     v5.50 - Volleyball and Baseball sections can be collapsed: tap the section title to hide or show its products. Sections start open. No other change.
      v5.49 - Sizes and printing come from the admin page (Apps Script v5.59 sends offeredSizes, printFront and printBack). A product with none set still uses its description (v5.47, v5.48), then the standard sizes. Works with Apps Script v5.58 too (description only).
      v5.48 - What is printed: cards show small Front (logo) and Back (mission statement) pictures under the price, and the zoom window steps through photo, front and back (arrows, arrow keys, or swipe). Front shows when the description mentions the logo; Back shows when it says "mission statement on the back". Pictures are design_front_logo.jpg and design_back_mission.jpg in the Blacksheep Products folder. Needs no script change.
      v5.47 - Photo zoom: tapping a product photo opens the whole photo in a window with zoom in, zoom out, Full photo and close (pinch, mouse wheel, double tap and drag also work). Sizes: the size list follows the sizes named in the product's description ("Sizes S–4XL", "Youth sizes S–XL", "One size", "Adjustable"); a product whose description names no sizes shows the standard list, as before. A product is sold out when every size it comes in is sold out. Needs no script change.
@@ -2061,7 +2066,9 @@
      Needs Apps Script v5.37.
     ==============================================================================
     -->
-    <!-- VERSION: Storefront v5.49 - 2026-12-20 (see Config rows 30-34) -->
-    <div style="text-align:center;font-size:11px;color:#999;padding:8px;">Storefront v5.49 · 2026-12-20</div>
+    <!-- VERSION: Storefront v5.50 - 2027-01-01 (see Config rows 30-34) -->
+    <div style="text-align:center;font-size:11px;color:#999;padding:8px;">Storefront v5.50 · 2027-01-01</div>
 </body>
 </html>
+
+successfully downloaded text file (SHA: 556457a49b850151f7d52165515ee773a1392afb)
